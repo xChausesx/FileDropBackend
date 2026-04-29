@@ -1,0 +1,29 @@
+services:
+  ravendb:
+    image: ravendb/ravendb:latest
+    container_name: filedrop-ravendb
+    ports:
+      - "8080:8080"
+    environment:
+      - RAVEN_License_Eula_Accepted=true
+      - RAVEN_Setup_Mode=None
+      - RAVEN_Security_UnsecureAccessAllowed=PublicNetwork
+    volumes:
+      - ravendb-data:/opt/RavenDB/Server/RavenData
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: filedrop-api
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RavenDB__Urls__0=http://ravendb:8080
+      - RavenDB__DatabaseName=FileDropDB
+    depends_on:
+      - ravendb
+
+volumes:
+  ravendb-data:
